@@ -113,6 +113,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Catalog States (Global Sidebar)
   const [connections, setConnections] = useState<SheetConnection[]>([]);
   const [activeSource, setActiveSource] = useState<string>("");
+  const setActiveSourceId = useDashboardStore((state) => state.setActiveSourceId);
+  useEffect(() => {
+    setActiveSourceId(activeSource);
+  }, [activeSource, setActiveSourceId]);
   const [isDashboardMenuOpen, setIsDashboardMenuOpen] = useState(true);
   const [isExecutiveDashboardMenuOpen, setIsExecutiveDashboardMenuOpen] = useState(false);
   const [isQsRankingMenuOpen, setIsQsRankingMenuOpen] = useState(false);
@@ -435,6 +439,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // Automatically sync active data source when active dashboard tab changes
   useEffect(() => {
+    if (pathname !== "/dashboard") return; // TAMBAHAN 1
     if (activeDashboardTab === "Overview" || !areDashboardConnectionsReady) return;
 
     const connection = dashboardTabConnections.find(
@@ -454,7 +459,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     dashboardTabConnections,
     connections,
     areDashboardConnectionsReady,
-    activeSource
+    activeSource,
+    pathname // TAMBAHAN 2
   ]);
 
   // Listen for global open-upload-modal event
